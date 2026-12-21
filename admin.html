@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | GS Dream Events CMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Admin-specific layout styles matching GS Dream Events aesthetic */
+    body { background: var(--bg-ivory); }
+    .admin-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, var(--bg-ivory) 0%, var(--bg-blush) 100%);
+    }
+    .admin-login-card {
+      background: var(--bg-pearl);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-hover);
+    }
+    .admin-shell {
+      display: none;
+      min-height: 100vh;
+      grid-template-columns: 270px 1fr;
+    }
+    .admin-shell.unlocked { display: grid; }
+    .admin-sidebar {
+      background: #2E1E26;
+      color: #FFFDFE;
+      padding: 1.75rem 1.25rem;
+      border-right: 2px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .admin-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-sm);
+      color: rgba(255, 253, 254, 0.82);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+    .admin-nav-btn:hover,
+    .admin-nav-btn.active {
+      background: rgba(230, 201, 122, 0.16);
+      color: #F3E5AB;
+      border-left: 3px solid var(--gold-solid);
+    }
+    .admin-main {
+      padding: 2rem 2.25rem 4rem;
+      max-width: 1120px;
+    }
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .admin-panel-section { display: none; }
+    .admin-panel-section.active { display: block; animation: fadeIn 0.25s ease; }
+    .admin-card {
+      background: var(--bg-pearl);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .admin-stat-box {
+      background: var(--bg-pearl);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .admin-stat-box h3 {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      color: var(--gold-dark);
+    }
+    .admin-list-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg-ivory);
+      margin-bottom: 0.75rem;
+    }
+    .admin-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #2E1E26;
+      color: #F3E5AB;
+      border: 1px solid var(--border-gold);
+      padding: 0.85rem 1.4rem;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-hover);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .admin-toast.show { display: flex; animation: fadeIn 0.25s ease; }
+    .btn-danger-outline {
+      border: 1px solid #d9534f;
+      color: #b52b27;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-danger-outline:hover { background: #d9534f; color: #fff; }
+    @media (max-width: 900px) {
+      .admin-shell.unlocked { grid-template-columns: 1fr; }
+      .admin-sidebar { position: static; height: auto; }
+      .admin-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ADMIN PASSCODE GATE ==================== -->
+  <div id="adminGate" class="admin-gate">
+    <div class="admin-login-card">
+      <div class="brand-logo-script" style="font-size: 2.35rem; margin-bottom: 0.25rem;">GS Dream Events</div>
+      <p style="font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1.5rem;">Website Admin Panel</p>
+
+      <form id="adminLoginForm">
+        <div class="form-group" style="text-align: left;">
+          <label for="adminPassInput">Enter Admin Passcode</label>
+          <input type="password" id="adminPassInput" required placeholder="Enter passcode (default: gs1999)">
+        </div>
+        <p id="adminLoginError" style="color: #b52b27; font-size: 0.84rem; margin-bottom: 0.75rem; display: none;">Incorrect passcode. Please try again.</p>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">
+          <i class="fa-solid fa-unlock-keyhole"></i> Unlock Admin Panel
+        </button>
+      </form>
+
+      <p style="margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted);">
+        Default passcode: <code>gs1999</code> &bull; <a href="index.html" style="color: var(--gold-dark); text-decoration: underline;">Return to Website</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD SHELL ==================== -->
+  <div id="adminShell" class="admin-shell">
+    <aside class="admin-sidebar">
+      <div style="padding-bottom: 1.25rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(230,201,122,0.3);">
+        <div class="footer-brand-name" style="font-size: 1.85rem; margin-bottom: 0;">GS Dream Events</div>
+        <small style="color: rgba(255,253,254,0.65); letter-spacing: 0.12em; text-transform: uppercase;">Admin CMS</small>
+      </div>
+
+      <button class="admin-nav-btn active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i> Overview</button>
+      <button class="admin-nav-btn" data-tab="brand"><i class="fa-solid fa-crown"></i> Brand &amp; Contact</button>
+      <button class="admin-nav-btn" data-tab="home"><i class="fa-solid fa-house"></i> Home Page</button>
+      <button class="admin-nav-btn" data-tab="services"><i class="fa-solid fa-wand-magic-sparkles"></i> Services Catalog</button>
+      <button class="admin-nav-btn" data-tab="about"><i class="fa-solid fa-heart"></i> About &amp; Leadership</button>
+      <button class="admin-nav-btn" data-tab="reviews"><i class="fa-solid fa-star"></i> Client Reviews</button>
+      <button class="admin-nav-btn" data-tab="faq"><i class="fa-solid fa-circle-question"></i> FAQ Manager</button>
+      <button class="admin-nav-btn" data-tab="backup"><i class="fa-solid fa-database"></i> Backup &amp; Security</button>
+
+      <div style="margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(230,201,122,0.25);">
+        <a href="index.html" target="_blank" class="btn btn-gold" style="width: 100%; font-size: 0.85rem;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Site
+        </a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 class="font-serif" style="font-size: 1.85rem;">Manage All Website Pages</h1>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Changes save immediately to your browser and update across all 7 pages.</p>
+        </div>
+        <div style="display: flex; gap: 0.65rem;">
+          <a href="index.html" target="_blank" class="btn btn-outline-gold" style="padding: 0.55rem 1.1rem; font-size: 0.85rem;">Preview Home</a>
+          <a href="services.html" target="_blank" class="btn btn-outline-gold" style="padding: 0.55rem 1.1rem; font-size: 0.85rem;">Preview Services</a>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="admin-panel-section active">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box">
+            <h3 id="statServices">12</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Active Services</p>
+          </div>
+          <div class="admin-stat-box">
+            <h3 id="statReviews">6</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Client Reviews</p>
+          </div>
+          <div class="admin-stat-box">
+            <h3 id="statFaqs">6</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">FAQ Items</p>
+          </div>
+          <div class="admin-stat-box">
+            <h3>7</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Connected Pages</p>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.35rem; margin-bottom: 0.75rem;">Quick Page Links</h2>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Open any page in a new tab to inspect your live updates:</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+            <a href="index.html" target="_blank" class="filter-pill">index.html (Home)</a>
+            <a href="services.html" target="_blank" class="filter-pill">services.html (Catalog)</a>
+            <a href="why-us.html" target="_blank" class="filter-pill">why-us.html (Est. 1999)</a>
+            <a href="about.html" target="_blank" class="filter-pill">about.html (About)</a>
+            <a href="reviews.html" target="_blank" class="filter-pill">reviews.html (Reviews)</a>
+            <a href="faq.html" target="_blank" class="filter-pill">faq.html (FAQ)</a>
+            <a href="contact.html" target="_blank" class="filter-pill">contact.html (Contact)</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BRAND & CONTACT -->
+      <section id="tab-brand" class="admin-panel-section">
+        <form id="brandSettingsForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">Global Brand &amp; WhatsApp Settings</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group"><label>Brand Name</label><input type="text" id="brandName" required></div>
+            <div class="form-group"><label>Header Sub-Label</label><input type="text" id="brandSubLabel" required></div>
+            <div class="form-group"><label>Display Phone</label><input type="text" id="brandPhone" required></div>
+            <div class="form-group"><label>WhatsApp Number (digits only, e.g. 919718392257)</label><input type="text" id="brandWaNum" required></div>
+            <div class="form-group"><label>Default WhatsApp Message</label><input type="text" id="brandWaMsg" required></div>
+            <div class="form-group"><label>Service Area</label><input type="text" id="brandServiceArea" required></div>
+            <div class="form-group"><label>Instagram URL</label><input type="url" id="brandInsta"></div>
+            <div class="form-group"><label>Facebook URL</label><input type="url" id="brandFb"></div>
+          </div>
+          <div class="form-group"><label>Office Address</label><textarea id="brandAddress" rows="2"></textarea></div>
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save Brand Settings</button>
+        </form>
+      </section>
+
+      <!-- TAB 3: HOME PAGE -->
+      <section id="tab-home" class="admin-panel-section">
+        <form id="homeSettingsForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">Home Page Hero Slides &amp; Video Showcase</h2>
+          <div id="heroSlidesEditor"></div>
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 1.5rem 0;">
+          <h3 class="font-serif" style="font-size: 1.2rem; margin-bottom: 0.75rem;">Video Reel Story Section</h3>
+          <div class="form-group"><label>Video Section Headline</label><input type="text" id="homeVideoTitle"></div>
+          <div class="form-group"><label>Video Section Description</label><textarea id="homeVideoDesc" rows="3"></textarea></div>
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save Home Page</button>
+        </form>
+      </section>
+
+      <!-- TAB 4: SERVICES CATALOG -->
+      <section id="tab-services" class="admin-panel-section">
+        <form id="addServiceForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">Add / Edit Service Card</h2>
+          <input type="hidden" id="editServiceIndex" value="-1">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group"><label>Service Title *</label><input type="text" id="svcName" required placeholder="e.g., Sangeet Night Décor"></div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="svcCategory">
+                <option value="Weddings & Pre-Wedding">Weddings &amp; Pre-Wedding</option>
+                <option value="Parties & Milestones">Parties &amp; Milestones</option>
+                <option value="Corporate & Social">Corporate &amp; Social</option>
+                <option value="Add-On Services">Add-On Services</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Image Path</label><input type="text" id="svcImage" value="assets/hero-royal-wedding.jpg"></div>
+          <div class="form-group"><label>Short Description *</label><textarea id="svcShortDesc" rows="2" required></textarea></div>
+          <div class="form-group"><label>Highlights (one per line)</label><textarea id="svcHighlights" rows="3" placeholder="Rose-petal aisle&#10;Cold pyro fountains"></textarea></div>
+          <div class="form-group"><label>Full Deliverables (Quick View Modal)</label><textarea id="svcDeliverables" rows="2"></textarea></div>
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="submit" class="btn btn-gold"><i class="fa-solid fa-plus"></i> Save Service</button>
+            <button type="button" id="cancelServiceEdit" class="btn btn-outline-gold" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="admin-card">
+          <h3 class="font-serif" style="font-size: 1.25rem; margin-bottom: 1rem;">All Services (<span id="svcCountLabel">0</span>)</h3>
+          <div id="adminServicesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ABOUT & LEADERSHIP -->
+      <section id="tab-about" class="admin-panel-section">
+        <form id="aboutSettingsForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">About Page Content</h2>
+          <div class="form-group"><label>Vision Title</label><input type="text" id="aboutVisionTitle"></div>
+          <div class="form-group"><label>Vision Text</label><textarea id="aboutVisionText" rows="3"></textarea></div>
+          <div class="form-group"><label>Mission Title</label><input type="text" id="aboutMissionTitle"></div>
+          <div class="form-group"><label>Mission Text</label><textarea id="aboutMissionText" rows="3"></textarea></div>
+          <div class="form-group"><label>Leadership Quote</label><textarea id="aboutQuote" rows="3"></textarea></div>
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk"></i> Save About Content</button>
+        </form>
+      </section>
+
+      <!-- TAB 6: REVIEWS -->
+      <section id="tab-reviews" class="admin-panel-section">
+        <form id="addReviewForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">Add Client Review</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group"><label>Client Name *</label><input type="text" id="revName" required placeholder="e.g., Ananya & Kabir"></div>
+            <div class="form-group"><label>Location *</label><input type="text" id="revLoc" required placeholder="e.g., Shahdara, Delhi"></div>
+            <div class="form-group"><label>Event Tag *</label><input type="text" id="revTag" required placeholder="e.g., Nikah / Haldi"></div>
+          </div>
+          <div class="form-group"><label>Testimonial Text *</label><textarea id="revText" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-plus"></i> Add Review</button>
+        </form>
+
+        <div class="admin-card">
+          <h3 class="font-serif" style="font-size: 1.25rem; margin-bottom: 1rem;">Published Reviews</h3>
+          <div id="adminReviewsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: FAQ -->
+      <section id="tab-faq" class="admin-panel-section">
+        <form id="addFaqForm" class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 1rem;">Add FAQ Item</h2>
+          <div class="form-group"><label>Question *</label><input type="text" id="faqQ" required placeholder="e.g., Do you provide Haldi floral jewelry?"></div>
+          <div class="form-group"><label>Answer *</label><textarea id="faqA" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-plus"></i> Add FAQ</button>
+        </form>
+
+        <div class="admin-card">
+          <h3 class="font-serif" style="font-size: 1.25rem; margin-bottom: 1rem;">Current FAQs</h3>
+          <div id="adminFaqsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 8: BACKUP & SECURITY -->
+      <section id="tab-backup" class="admin-panel-section">
+        <div class="admin-card">
+          <h2 class="font-serif" style="font-size: 1.4rem; margin-bottom: 0.75rem;">Backup, Restore &amp; Reset</h2>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Because this is a static HTML/CSS/JS site, edits are saved in your browser’s <code>localStorage</code>. Export a JSON backup anytime to transfer your edits or keep a safe copy.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem;">
+            <button id="exportJsonBtn" class="btn btn-gold"><i class="fa-solid fa-download"></i> Export Backup JSON</button>
+            <label class="btn btn-outline-gold" style="cursor: pointer;">
+              <i class="fa-solid fa-upload"></i> Import Backup JSON
+              <input type="file" id="importJsonInput" accept=".json" style="display: none;">
+            </label>
+            <button id="resetDefaultsBtn" class="btn-danger-outline" style="padding: 0.75rem 1.35rem;"><i class="fa-solid fa-rotate-left"></i> Reset All to Default</button>
+          </div>
+        </div>
+
+        <form id="changePassForm" class="admin-card">
+          <h3 class="font-serif" style="font-size: 1.25rem; margin-bottom: 0.75rem;">Change Admin Passcode</h3>
+          <div class="form-group" style="max-width: 320px;">
+            <label>New Passcode</label>
+            <input type="password" id="newAdminPass" required minlength="4" placeholder="Minimum 4 characters">
+          </div>
+          <button type="submit" class="btn btn-outline-gold">Update Passcode</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="adminToast" class="admin-toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="adminToastMsg">Saved successfully!</span>
+  </div>
+
+  <script src="js/cms.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const gate = document.getElementById('adminGate');
+      const shell = document.getElementById('adminShell');
+      const loginForm = document.getElementById('adminLoginForm');
+      const loginErr = document.getElementById('adminLoginError');
+
+      function showToast(msg) {
+        const toast = document.getElementById('adminToast');
+        document.getElementById('adminToastMsg').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function unlockAdmin() {
+        gate.style.display = 'none';
+        shell.classList.add('unlocked');
+        loadAllAdminForms();
+      }
+
+      if (sessionStorage.getItem('gs_admin_unlocked') === '1') {
+        unlockAdmin();
+      }
+
+      loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const savedPass = localStorage.getItem(GSCms.ADMIN_PASS_KEY) || 'gs1999';
+        const entered = document.getElementById('adminPassInput').value;
+        if (entered === savedPass) {
+          sessionStorage.setItem('gs_admin_unlocked', '1');
+          unlockAdmin();
+        } else {
+          loginErr.style.display = 'block';
+        }
+      });
+
+      // Sidebar tab switching
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.admin-panel-section').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      function loadAllAdminForms() {
+        const data = GSCms.getCmsData();
+
+        // Stats
+        document.getElementById('statServices').textContent = data.services.length;
+        document.getElementById('statReviews').textContent = data.reviews.length;
+        document.getElementById('statFaqs').textContent = data.faqs.length;
+
+        // Brand
+        document.getElementById('brandName').value = data.brand.name;
+        document.getElementById('brandSubLabel').value = data.brand.subLabel;
+        document.getElementById('brandPhone').value = data.brand.phone;
+        document.getElementById('brandWaNum').value = data.brand.whatsappNumber;
+        document.getElementById('brandWaMsg').value = data.brand.whatsappDefaultMsg;
+        document.getElementById('brandServiceArea').value = data.brand.serviceArea;
+        document.getElementById('brandInsta').value = data.brand.instagram;
+        document.getElementById('brandFb').value = data.brand.facebook;
+        document.getElementById('brandAddress').value = data.brand.address;
+
+        // Home
+        const slidesWrap = document.getElementById('heroSlidesEditor');
+        slidesWrap.innerHTML = data.home.slides
+          .map(
+            (s, i) => `
+          <div style="padding: 1rem; background: var(--bg-ivory); border: 1px solid var(--border-soft); border-radius: 10px; margin-bottom: 1rem;">
+            <strong style="color: var(--gold-dark);">Hero Slide ${i + 1}</strong>
+            <div class="form-group" style="margin-top: 0.5rem;"><label>Badge</label><input type="text" class="slide-badge" data-idx="${i}" value="${s.badge.replace(/"/g, '&quot;')}"></div>
+            <div class="form-group"><label>Title</label><input type="text" class="slide-title" data-idx="${i}" value="${s.title.replace(/"/g, '&quot;')}"></div>
+            <div class="form-group" style="margin-bottom: 0;"><label>Subtitle</label><textarea class="slide-sub" data-idx="${i}" rows="2">${s.subtitle}</textarea></div>
+          </div>`
+          )
+          .join('');
+        document.getElementById('homeVideoTitle').value = data.home.videoTitle;
+        document.getElementById('homeVideoDesc').value = data.home.videoDesc;
+
+        // About
+        document.getElementById('aboutVisionTitle').value = data.about.visionTitle;
+        document.getElementById('aboutVisionText').value = data.about.visionText;
+        document.getElementById('aboutMissionTitle').value = data.about.missionTitle;
+        document.getElementById('aboutMissionText').value = data.about.missionText;
+        document.getElementById('aboutQuote').value = data.about.leadershipQuote;
+
+        renderServicesList();
+        renderReviewsList();
+        renderFaqsList();
+      }
+
+      // Save Brand
+      document.getElementById('brandSettingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        data.brand = {
+          ...data.brand,
+          name: document.getElementById('brandName').value.trim(),
+          subLabel: document.getElementById('brandSubLabel').value.trim(),
+          phone: document.getElementById('brandPhone').value.trim(),
+          whatsappNumber: document.getElementById('brandWaNum').value.replace(/\D/g, ''),
+          whatsappDefaultMsg: document.getElementById('brandWaMsg').value.trim(),
+          serviceArea: document.getElementById('brandServiceArea').value.trim(),
+          instagram: document.getElementById('brandInsta').value.trim(),
+          facebook: document.getElementById('brandFb').value.trim(),
+          address: document.getElementById('brandAddress').value.trim()
+        };
+        GSCms.saveCmsData(data);
+        showToast('Brand & contact settings saved!');
+      });
+
+      // Save Home
+      document.getElementById('homeSettingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        document.querySelectorAll('.slide-title').forEach(el => {
+          const i = Number(el.dataset.idx);
+          data.home.slides[i].title = el.value.trim();
+        });
+        document.querySelectorAll('.slide-badge').forEach(el => {
+          const i = Number(el.dataset.idx);
+          data.home.slides[i].badge = el.value.trim();
+        });
+        document.querySelectorAll('.slide-sub').forEach(el => {
+          const i = Number(el.dataset.idx);
+          data.home.slides[i].subtitle = el.value.trim();
+        });
+        data.home.videoTitle = document.getElementById('homeVideoTitle').value.trim();
+        data.home.videoDesc = document.getElementById('homeVideoDesc').value.trim();
+        GSCms.saveCmsData(data);
+        showToast('Home page content saved!');
+      });
+
+      // Services CRUD
+      function renderServicesList() {
+        const data = GSCms.getCmsData();
+        document.getElementById('svcCountLabel').textContent = data.services.length;
+        document.getElementById('statServices').textContent = data.services.length;
+        const wrap = document.getElementById('adminServicesList');
+        wrap.innerHTML = data.services
+          .map(
+            (s, i) => `
+          <div class="admin-list-item">
+            <div>
+              <strong>${s.name}</strong>
+              <span class="review-tag" style="margin-left: 0.5rem;">${s.category}</span>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.25rem;">${s.shortDesc}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" class="btn btn-outline-gold" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;" onclick="editSvc(${i})">Edit</button>
+              <button type="button" class="btn-danger-outline" onclick="deleteSvc(${i})">Delete</button>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+
+      window.editSvc = function (idx) {
+        const s = GSCms.getCmsData().services[idx];
+        document.getElementById('editServiceIndex').value = idx;
+        document.getElementById('svcName').value = s.name;
+        document.getElementById('svcCategory').value = s.category;
+        document.getElementById('svcImage').value = s.image;
+        document.getElementById('svcShortDesc').value = s.shortDesc;
+        document.getElementById('svcHighlights').value = (s.highlights || []).join('\n');
+        document.getElementById('svcDeliverables').value = s.deliverables || '';
+        document.getElementById('cancelServiceEdit').style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteSvc = function (idx) {
+        if (!confirm('Delete this service card?')) return;
+        const data = GSCms.getCmsData();
+        data.services.splice(idx, 1);
+        GSCms.saveCmsData(data);
+        renderServicesList();
+        showToast('Service deleted.');
+      };
+
+      document.getElementById('cancelServiceEdit').addEventListener('click', () => {
+        document.getElementById('addServiceForm').reset();
+        document.getElementById('editServiceIndex').value = -1;
+        document.getElementById('cancelServiceEdit').style.display = 'none';
+      });
+
+      document.getElementById('addServiceForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        const idx = Number(document.getElementById('editServiceIndex').value);
+        const name = document.getElementById('svcName').value.trim();
+        const obj = {
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name,
+          category: document.getElementById('svcCategory').value,
+          image: document.getElementById('svcImage').value.trim() || 'assets/hero-royal-wedding.jpg',
+          shortDesc: document.getElementById('svcShortDesc').value.trim(),
+          highlights: document.getElementById('svcHighlights').value.split('\n').map(x => x.trim()).filter(Boolean),
+          deliverables: document.getElementById('svcDeliverables').value.trim()
+        };
+        if (idx >= 0) {
+          data.services[idx] = obj;
+        } else {
+          data.services.unshift(obj);
+        }
+        GSCms.saveCmsData(data);
+        document.getElementById('addServiceForm').reset();
+        document.getElementById('editServiceIndex').value = -1;
+        document.getElementById('cancelServiceEdit').style.display = 'none';
+        renderServicesList();
+        showToast('Service catalog updated!');
+      });
+
+      // Save About
+      document.getElementById('aboutSettingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        data.about = {
+          visionTitle: document.getElementById('aboutVisionTitle').value.trim(),
+          visionText: document.getElementById('aboutVisionText').value.trim(),
+          missionTitle: document.getElementById('aboutMissionTitle').value.trim(),
+          missionText: document.getElementById('aboutMissionText').value.trim(),
+          leadershipQuote: document.getElementById('aboutQuote').value.trim()
+        };
+        GSCms.saveCmsData(data);
+        showToast('About page content saved!');
+      });
+
+      // Reviews CRUD
+      function renderReviewsList() {
+        const data = GSCms.getCmsData();
+        document.getElementById('statReviews').textContent = data.reviews.length;
+        document.getElementById('adminReviewsList').innerHTML = data.reviews
+          .map(
+            (r, i) => `
+          <div class="admin-list-item">
+            <div>
+              <strong>${r.name}</strong> <small style="color: var(--text-muted);">(${r.loc})</small>
+              <span class="review-tag" style="margin-left: 0.5rem;">${r.tag}</span>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.25rem;">${r.text}</p>
+            </div>
+            <button type="button" class="btn-danger-outline" onclick="deleteReview(${i})">Delete</button>
+          </div>`
+          )
+          .join('');
+      }
+
+      window.deleteReview = function (idx) {
+        const data = GSCms.getCmsData();
+        data.reviews.splice(idx, 1);
+        GSCms.saveCmsData(data);
+        renderReviewsList();
+        showToast('Review removed.');
+      };
+
+      document.getElementById('addReviewForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        data.reviews.unshift({
+          name: document.getElementById('revName').value.trim(),
+          loc: document.getElementById('revLoc').value.trim(),
+          tag: document.getElementById('revTag').value.trim(),
+          text: document.getElementById('revText').value.trim()
+        });
+        GSCms.saveCmsData(data);
+        e.target.reset();
+        renderReviewsList();
+        showToast('Client review added!');
+      });
+
+      // FAQ CRUD
+      function renderFaqsList() {
+        const data = GSCms.getCmsData();
+        document.getElementById('statFaqs').textContent = data.faqs.length;
+        document.getElementById('adminFaqsList').innerHTML = data.faqs
+          .map(
+            (f, i) => `
+          <div class="admin-list-item">
+            <div>
+              <strong>${f.q}</strong>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.25rem;">${f.a}</p>
+            </div>
+            <button type="button" class="btn-danger-outline" onclick="deleteFaq(${i})">Delete</button>
+          </div>`
+          )
+          .join('');
+      }
+
+      window.deleteFaq = function (idx) {
+        const data = GSCms.getCmsData();
+        data.faqs.splice(idx, 1);
+        GSCms.saveCmsData(data);
+        renderFaqsList();
+        showToast('FAQ deleted.');
+      };
+
+      document.getElementById('addFaqForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const data = GSCms.getCmsData();
+        data.faqs.push({
+          q: document.getElementById('faqQ').value.trim(),
+          a: document.getElementById('faqA').value.trim()
+        });
+        GSCms.saveCmsData(data);
+        e.target.reset();
+        renderFaqsList();
+        showToast('FAQ added!');
+      });
+
+      // Export / Import / Reset / Passcode
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(GSCms.getCmsData(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gs-dream-events-backup.json';
+        a.click();
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            GSCms.saveCmsData(parsed);
+            loadAllAdminForms();
+            showToast('Backup imported successfully!');
+          } catch (err) {
+            alert('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+        if (!confirm('Reset all pages back to default content?')) return;
+        GSCms.resetCmsData();
+        loadAllAdminForms();
+        showToast('Reset to defaults!');
+      });
+
+      document.getElementById('changePassForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const np = document.getElementById('newAdminPass').value.trim();
+        localStorage.setItem(GSCms.ADMIN_PASS_KEY, np);
+        e.target.reset();
+        showToast('Admin passcode updated!');
+      });
+    });
+  </script>
+</body>
+</html>

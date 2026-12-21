@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services Catalog | GS Dream Events — Luxury Weddings &amp; Events</title>
+  <meta name="description" content="Browse GS Dream Events' curated service catalog: Wedding Décor, Bridal Entry, Nikah, Roka, Haldi, Mehendi, Birthdays, Surprise Parties, and Corporate Galas. Custom quotes via WhatsApp.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="GS Dream Events Home">
+        <span class="brand-logo-script">GS Dream Events</span>
+        <span class="brand-logo-sub">Since 1999 • New Delhi</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+        <a href="why-us.html">Why Us</a>
+        <a href="about.html">About</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://wa.me/919718392257?text=Hello!%20I%20want%20event%20management%20services"
+           target="_blank" rel="noopener"
+           class="btn btn-gold header-book-btn">
+          <i class="fa-solid fa-crown"></i> Book Now
+        </a>
+        <button id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="services.html" class="active">Services</a>
+    <a href="why-us.html">Why Us</a>
+    <a href="about.html">About</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="faq.html">FAQ</a>
+    <a href="contact.html">Contact</a>
+    <a href="https://wa.me/919718392257?text=Hello!%20I%20want%20event%20management%20services"
+       target="_blank" rel="noopener"
+       class="btn btn-gold" style="margin-top: 0.75rem;">
+      <i class="fa-brands fa-whatsapp"></i> Book Now on WhatsApp
+    </a>
+  </div>
+
+  <!-- ==================== PAGE BANNER ==================== -->
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-eyebrow">Bespoke Event Catalog</span>
+      <span class="section-script-accent">Tailored to Your Celebration</span>
+      <h1 class="section-title">Explore Our Luxury Event Services</h1>
+      <p class="section-subtitle" style="max-width: 680px; margin: 0 auto;">
+        Every celebration is one-of-a-kind. Browse our signature experiences, inspect deliverables via Quick View, and request a personalized custom quote directly on WhatsApp.
+      </p>
+      <div class="divider-ornament"><span></span><i class="fa-solid fa-crown"></i><span></span></div>
+    </div>
+  </section>
+
+  <!-- ==================== E-COMMERCE STYLED SERVICE CATALOG (NO PRICES) ==================== -->
+  <section class="section-pad">
+    <div class="container">
+      <!-- Filter Pills & Search Bar -->
+      <div class="catalog-controls">
+        <div class="filter-pills" role="tablist" aria-label="Filter services by category">
+          <button class="filter-pill active" data-category="All">All</button>
+          <button class="filter-pill" data-category="Weddings & Pre-Wedding">Weddings &amp; Pre-Wedding</button>
+          <button class="filter-pill" data-category="Parties & Milestones">Parties &amp; Milestones</button>
+          <button class="filter-pill" data-category="Corporate & Social">Corporate &amp; Social</button>
+          <button class="filter-pill" data-category="Add-On Services">Add-On Services</button>
+        </div>
+
+        <div class="catalog-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="serviceSearchInput" placeholder="Search Haldi, Nikah, Birthday..." aria-label="Search event services">
+        </div>
+      </div>
+
+      <!-- Dynamic 3-Column Service Grid -->
+      <div id="servicesCatalogGrid" class="services-grid">
+        <!-- Rendered dynamically from SERVICES_DATA in js/main.js -->
+      </div>
+
+      <div id="servicesEmptyState" style="display: none; text-align: center; padding: 3rem 1rem;">
+        <i class="fa-regular fa-face-smile" style="font-size: 2.5rem; color: var(--gold-dark); margin-bottom: 0.75rem;"></i>
+        <h3 class="font-serif" style="margin-bottom: 0.5rem;">No Matching Services Found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Looking for something custom? Tell us your idea on WhatsApp and we will craft it for you!</p>
+        <a href="https://wa.me/919718392257?text=Hello!%20I%20want%20custom%20event%20management%20services." target="_blank" rel="noopener" class="btn btn-gold">
+          <i class="fa-brands fa-whatsapp"></i> Discuss Custom Event
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUICK VIEW MODAL ==================== -->
+  <div id="serviceQuickModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <button id="modalCloseBtn" class="modal-close" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-media">
+        <img id="modalImg" src="" alt="">
+      </div>
+      <div class="modal-body">
+        <span id="modalCategory" class="quote-badge" style="margin-bottom: 0.5rem;"></span>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;"></p>
+
+        <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-dark); margin-bottom: 0.5rem;">Signature Highlights</h4>
+        <ul id="modalHighlights" class="service-highlights-list" style="margin-bottom: 1rem;"></ul>
+
+        <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-dark); margin-bottom: 0.35rem;">Full Deliverables</h4>
+        <p id="modalDeliverables" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;"></p>
+
+        <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a id="modalWhatsAppBtn" href="#" target="_blank" rel="noopener" class="btn btn-gold" style="flex: 1;">
+            <i class="fa-brands fa-whatsapp"></i> Get Quote on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-name">GS Dream Events</div>
+          <p style="font-size: 0.9rem; margin-bottom: 1rem; color: rgba(255,253,254,0.78);">
+            Crafting Timeless Celebrations Since 1999. Luxury wedding décor, pre-wedding setups, milestone parties, and corporate galas in Shahdara, Delhi NCR &amp; Pan-India destinations.
+          </p>
+          <div class="social-links">
+            <a href="https://instagram.com/gsdreamevents" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://facebook.com/gsdreamevents" target="_blank" rel="noopener" class="social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://wa.me/919718392257?text=Hello!%20I%20want%20event%20management%20services" target="_blank" rel="noopener" class="social-btn" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Service Catalog</a></li>
+            <li><a href="why-us.html">Why Us (Est. 1999)</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="reviews.html">Client Reviews &amp; Gallery</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Popular Services</h4>
+          <ul class="footer-links">
+            <li><a href="services.html?category=Weddings+%26+Pre-Wedding">Wedding Décor &amp; Bridal Entry</a></li>
+            <li><a href="services.html?category=Weddings+%26+Pre-Wedding">Nikah &amp; Roka Ceremonies</a></li>
+            <li><a href="services.html?category=Weddings+%26+Pre-Wedding">Haldi, Mehendi &amp; Sangeet</a></li>
+            <li><a href="services.html?category=Parties+%26+Milestones">Birthdays &amp; Surprise Parties</a></li>
+            <li><a href="services.html?category=Corporate+%26+Social">Office &amp; Corporate Galas</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Visit Our Studio</h4>
+          <p style="font-size: 0.88rem; margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-location-dot" style="color: #E6C97A; margin-right: 6px;"></i>
+            B-11, 4th Floor, Yamuna Trade Plaza, Subhash Park Extension, Shahdara, Delhi – 110032
+          </p>
+          <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-phone" style="color: #E6C97A; margin-right: 6px;"></i>
+            <a href="tel:+919718392257">+91 9718392257</a>
+          </p>
+          <p style="font-size: 0.86rem; color: #F3E5AB;">
+            <i class="fa-solid fa-earth-asia" style="margin-right: 6px;"></i>
+            Serving Shahdara, Delhi NCR &amp; Destination Events (Pan-India)
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 GS Dream Events. All Rights Reserved.</span>
+        <span>Crafting Timeless Celebrations Since 1999</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING WHATSAPP WIDGET ==================== -->
+  <a href="https://wa.me/919718392257?text=Hello!%20I%20want%20event%20management%20services"
+     target="_blank" rel="noopener"
+     class="floating-whatsapp"
+     aria-label="Chat on WhatsApp with GS Dream Events">
+    <i class="fa-brands fa-whatsapp"></i>
+    <span>Chat With Us</span>
+  </a>
+
+  <script src="js/cms.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
